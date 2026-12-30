@@ -1,0 +1,38 @@
+Window.SetBackgroundTopColor(0.114, 0.302, 0.333);
+Window.SetBackgroundBottomColor(0.071, 0.196, 0.220);
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2);
+
+barra.image = Image("barra.png");
+barra.sprite = Sprite();
+barra.sprite.SetX(Window.GetWidth() / 2 - barra.image.GetWidth() / 2);
+barra.sprite.SetY(Window.GetHeight() * 0.62);
+
+fun progreso(tiempo, avance) {
+    ancho = Math.Int(barra.image.GetWidth() * avance);
+    if (ancho < 1) ancho = 1;
+    if (ancho > barra.image.GetWidth()) ancho = barra.image.GetWidth();
+    barra.sprite.SetImage(barra.image.Scale(ancho, barra.image.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progreso);
+
+mensaje = Sprite();
+fun muestra(texto) {
+    img = Image.Text(texto, 1, 1, 1);
+    mensaje.SetImage(img);
+    mensaje.SetX(Window.GetWidth() / 2 - img.GetWidth() / 2);
+    mensaje.SetY(Window.GetHeight() * 0.72);
+}
+Plymouth.SetMessageFunction(muestra);
+
+fun clave(pregunta, puntos) {
+    t = pregunta + "  ";
+    for (i = 0; i < puntos; i++) t = t + "*";
+    muestra(t);
+}
+Plymouth.SetDisplayPasswordFunction(clave);
+fun normal() { mensaje.SetImage(Image.Text("", 1, 1, 1)); }
+Plymouth.SetDisplayNormalFunction(normal);

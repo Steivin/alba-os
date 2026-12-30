@@ -1,0 +1,63 @@
+#!/bin/sh
+# Ultimos ajustes de Alba dentro del sistema
+set -e
+
+echo "Alba: idioma y teclado"
+for l in es_CO es_ES es_MX en_US; do sed -i "s/^# *\($l.UTF-8 UTF-8\)/\1/" /etc/locale.gen; done
+locale-gen
+echo 'LANG=es_CO.UTF-8' > /etc/default/locale
+printf 'XKBMODEL="pc105"\nXKBLAYOUT="latam"\nXKBVARIANT=""\nXKBOPTIONS=""\nBACKSPACE="guess"\n' > /etc/default/keyboard
+ln -sf /usr/share/zoneinfo/America/Bogota /etc/localtime
+echo 'America/Bogota' > /etc/timezone
+
+echo "Alba: identidad"
+# ID sigue siendo "debian": muchas herramientas dependen de ese valor
+cp /usr/lib/os-release /usr/lib/os-release.debian
+dpkg-divert --quiet --local --no-rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+. /usr/lib/os-release.debian
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="Alba 0.1 (basada en Debian ${VERSION_ID})"
+NAME="Alba"
+VERSION_ID="${VERSION_ID}"
+VERSION="0.1"
+VERSION_CODENAME=${VERSION_CODENAME}
+ID=debian
+LOGO=alba-apps
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+# El GRUB firmado de Debian busca su configuracion en EFI/debian: no cambiar
+mkdir -p /etc/default/grub.d
+echo 'GRUB_DISTRIBUTOR="Debian"' > /etc/default/grub.d/alba.cfg
+
+echo "Alba: arranque grafico"
+mkdir -p /etc/plymouth
+printf '[Daemon]\nTheme=alba\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
+
+echo "Alba: iconos y tipografia"
+if command -v gtk-update-icon-cache >/dev/null; then
+    for t in Alba Alba-Oscuro; do gtk-update-icon-cache -qf "/usr/share/icons/$t" || true; done
+fi
+if command -v fc-cache >/dev/null; then fc-cache -f; fi
+
+echo "Alba: instalador"
+for f in /usr/share/applications/*install-debian*.desktop; do
+    [ -f "$f" ] || continue
+    sed -i -e 's/^Name=.*/Name=Instalar Alba/' -e '/^Name\[/d' -e 's/^Icon=.*/Icon=calamares/' "$f"
+done
+b=/etc/calamares/branding/debian/branding.desc
+if [ -f "$b" ]; then
+    sed -i -E 's/^( *(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName): *).*/\1"Alba"/' "$b"
+fi
+
+echo "Alba: servicios"
+systemctl enable sddm.service NetworkManager.service fstrim.timer || true
+systemctl set-default graphical.target
+
+# Comprobaciones: mejor fallar aqui que entregar una ISO rota
+for f in /usr/bin/startplasma-wayland /usr/bin/sddm /usr/bin/firefox-esr /usr/share/sddm/themes/alba/Main.qml \
+         /usr/share/plasma/look-and-feel/org.alba.claro/metadata.json /usr/share/icons/Alba/index.theme \
+         /usr/share/plasma/plasmoids/org.alba.dock/contents/ui/main.qml /usr/share/aurorae/themes/AlbaClaro/decoration.svg \
+         /usr/share/wallpapers/Alba/contents/images/1920x1080.png /usr/bin/alba-nivel; do
+    [ -e "$f" ] || { echo "ERROR: falta $f" >&2; exit 1; }
+done
+echo "Alba: listo"

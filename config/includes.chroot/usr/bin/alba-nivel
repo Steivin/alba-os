@@ -1,0 +1,48 @@
+#!/bin/sh
+# Ajusta los efectos de Alba al equipo.
+# Uso: alba-nivel [auto|ligero|equilibrado|completo|ver]
+set -eu
+marca="${XDG_CONFIG_HOME:-$HOME/.config}/alba-nivel"
+
+detectar() {
+    nucleos=$(nproc 2>/dev/null || echo 1)
+    ram=$(awk '/^MemTotal/{print int($2/1024)}' /proc/meminfo)
+    mhz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null || echo 0)
+    mhz=$((mhz / 1000))
+    # Primero el procesador, despues la memoria
+    if [ "$nucleos" -le 2 ] || [ "$ram" -lt 3500 ]; then echo ligero
+    elif [ "$nucleos" -le 4 ] || [ "$ram" -lt 7000 ] || { [ "$mhz" -gt 0 ] && [ "$mhz" -lt 2200 ]; }; then echo equilibrado
+    else echo completo
+    fi
+}
+
+pon() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
+
+aplicar() {
+    case "$1" in
+        ligero)      blur=false; contraste=false; fuerza=1; anim=0.25 ;;
+        equilibrado) blur=true;  contraste=false; fuerza=4; anim=0.6 ;;
+        completo)    blur=true;  contraste=true;  fuerza=8; anim=1 ;;
+    esac
+    pon kwinrc Plugins blurEnabled "$blur"
+    pon kwinrc Plugins contrastEnabled "$contraste"
+    pon kwinrc Effect-blur BlurStrength "$fuerza"
+    pon kdeglobals KDE AnimationDurationFactor "$anim"
+    mkdir -p "$(dirname "$marca")"
+    echo "$1" > "$marca"
+    for q in qdbus6 /usr/lib/qt6/bin/qdbus qdbus; do
+        if command -v "$q" >/dev/null 2>&1; then
+            "$q" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+            break
+        fi
+    done
+    echo "Nivel de Alba: $1"
+}
+
+case "${1:-ver}" in
+    ver) if [ -f "$marca" ]; then cat "$marca"; else echo "sin definir (sugerido: $(detectar))"; fi ;;
+    auto) aplicar "$(detectar)" ;;
+    inicio) [ -f "$marca" ] || aplicar "$(detectar)" ;;
+    ligero|equilibrado|completo) aplicar "$1" ;;
+    *) echo "Uso: alba-nivel [auto|ligero|equilibrado|completo|ver]" >&2; exit 2 ;;
+esac

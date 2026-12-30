@@ -1,0 +1,10 @@
+#!/bin/sh
+# Resumen del equipo para probar Alba. No incluye datos personales.
+echo "== Alba =="; . /etc/os-release; echo "${PRETTY_NAME}"; echo "Nivel: $(alba-nivel ver 2>/dev/null)"
+echo "Sesion: ${XDG_SESSION_TYPE:-?}   Kernel: $(uname -r)"
+echo "== Equipo =="; awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo; echo "Nucleos: $(nproc)"
+free -m | awk '/^Mem/{print "RAM total: "$2" MB, en uso: "$3" MB, disponible: "$7" MB"}'
+lspci -k 2>/dev/null | grep -A3 -Ei 'vga|display|3d|network|wireless' | grep -Ei 'vga|display|3d|network|wireless|driver in use'
+lsblk -dno NAME,SIZE,ROTA,MODEL 2>/dev/null | awk '{print "Disco: "$0}'
+echo "== Arranque =="; systemd-analyze 2>/dev/null; systemd-analyze blame 2>/dev/null | head -5
+echo "== Fallos =="; systemctl --failed --no-legend 2>/dev/null

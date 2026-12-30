@@ -1,0 +1,5 @@
+#!/bin/sh
+# Solo en la sesion en vivo: entrar directo al escritorio
+_u="${LIVE_USERNAME:-alba}"
+mkdir -p /etc/sddm.conf.d
+printf '[Autologin]\nUser=%s\nSession=plasma\n' "$_u" > /etc/sddm.conf.d/99-en-vivo.conf

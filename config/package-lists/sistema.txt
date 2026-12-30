@@ -1,0 +1,112 @@
+# Un paquete por linea. "!" = imprescindible (si falta, la construccion se detiene).
+# Los demas se omiten con un aviso si Debian los cambia de nombre.
+# --- Sistema en vivo
+!live-boot
+!live-config
+!live-config-systemd
+!systemd-sysv
+!sudo
+!locales
+!console-setup
+!keyboard-configuration
+!tzdata
+!plymouth
+plymouth-label
+systemd-zram-generator
+!dbus-user-session
+# --- Escritorio
+!plasma-desktop
+!plasma-workspace
+!kwin-wayland
+kwin-common
+kwin-data
+kwin-x11
+plasma-session-x11
+plasma-workspace-x11
+kwin-addons
+plasma-widgets-addons
+!sddm
+kde-config-sddm
+!plasma-nm
+!plasma-pa
+!powerdevil
+bluedevil
+kscreen
+kde-config-gtk-style
+breeze-gtk-theme
+!breeze
+!breeze-icon-theme
+!systemsettings
+plasma-systemmonitor
+kinfocenter
+xdg-desktop-portal-kde
+polkit-kde-agent-1
+kio-extras
+kdegraphics-thumbnailers
+ffmpegthumbs
+milou
+qt6-svg-plugins
+qdbus-qt6
+appmenu-gtk3-module
+plasma-discover
+packagekit
+xdg-user-dirs
+# --- Apps
+!dolphin
+!konsole
+kwrite
+kcalc
+gwenview
+okular
+elisa
+ark
+kde-spectacle
+partitionmanager
+!firefox-esr
+firefox-esr-l10n-es-ar
+firefox-esr-l10n-es-es
+hunspell-es
+# --- Red, sonido, impresion
+!network-manager
+wpasupplicant
+wireless-regdb
+bluez
+!pipewire-audio
+wireplumber
+alsa-utils
+cups
+print-manager
+# --- Graficos y video
+!libgl1-mesa-dri
+mesa-vulkan-drivers
+mesa-va-drivers
+xserver-xorg
+gstreamer1.0-libav
+gstreamer1.0-plugins-good
+# --- Firmware
+firmware-linux-free
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-intel-graphics
+firmware-nvidia-graphics
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-iwlwifi
+firmware-mediatek
+firmware-sof-signed
+amd64-microcode
+intel-microcode
+# --- Instalador
+!calamares
+!calamares-settings-debian
+# --- Utilidades
+pciutils
+usbutils
+curl
+unzip
+ntfs-3g
+exfatprogs
+dosfstools
+fonts-noto-core
+fonts-noto-color-emoji

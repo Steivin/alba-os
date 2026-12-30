@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.alba.menu",
+    "Name": "Menú de Alba",
+    "Icon": "alba-symbolic",
+    "Category": "System Information",
+    "License": "GPL-3.0-or-later",
+    "Version": "0.2",
+    "Authors": [{ "Name": "Alba" }]
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

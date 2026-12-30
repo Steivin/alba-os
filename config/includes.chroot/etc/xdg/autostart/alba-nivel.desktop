@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nivel de efectos de Alba
+Exec=/usr/bin/alba-nivel inicio
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+NoDisplay=true
